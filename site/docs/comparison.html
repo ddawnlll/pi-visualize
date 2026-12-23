@@ -171,68 +171,68 @@ npm run capture
 </thead>
 <tbody><tr>
 <td>Native table 120×5</td>
-<td align="right">1.152 ms</td>
-<td align="right">1.447 ms</td>
+<td align="right">0.563 ms</td>
+<td align="right">2.928 ms</td>
 </tr>
 <tr>
 <td>HTML table 120×5</td>
-<td align="right">0.974 ms</td>
-<td align="right">1.201 ms</td>
+<td align="right">0.630 ms</td>
+<td align="right">1.372 ms</td>
 </tr>
 <tr>
 <td>Native bar chart 120×3</td>
-<td align="right">1.191 ms</td>
-<td align="right">1.587 ms</td>
+<td align="right">0.323 ms</td>
+<td align="right">1.095 ms</td>
 </tr>
 <tr>
 <td>HTML line chart 120×3</td>
-<td align="right">1.040 ms</td>
-<td align="right">1.746 ms</td>
+<td align="right">0.567 ms</td>
+<td align="right">1.101 ms</td>
 </tr>
 <tr>
 <td>Native progress 20</td>
-<td align="right">0.192 ms</td>
-<td align="right">0.314 ms</td>
+<td align="right">0.049 ms</td>
+<td align="right">0.258 ms</td>
 </tr>
 <tr>
 <td>Native Mermaid 13 nodes</td>
-<td align="right">0.667 ms</td>
-<td align="right">4.686 ms</td>
+<td align="right">0.562 ms</td>
+<td align="right">3.907 ms</td>
 </tr>
 <tr>
 <td>Native D2 16 nodes / 24 edges</td>
-<td align="right">1.652 ms</td>
-<td align="right">4.615 ms</td>
+<td align="right">1.310 ms</td>
+<td align="right">5.357 ms</td>
 </tr>
 <tr>
 <td>HTML D2 SVG 16 nodes / 24 edges</td>
-<td align="right">1.861 ms</td>
-<td align="right">4.653 ms</td>
+<td align="right">1.599 ms</td>
+<td align="right">5.031 ms</td>
 </tr>
 <tr>
 <td>Native LaTeX</td>
-<td align="right">0.075 ms</td>
-<td align="right">0.121 ms</td>
+<td align="right">0.060 ms</td>
+<td align="right">0.130 ms</td>
 </tr>
 <tr>
 <td>Sanitize 4.6 KB HTML</td>
-<td align="right">0.408 ms</td>
-<td align="right">0.641 ms</td>
+<td align="right">0.370 ms</td>
+<td align="right">0.814 ms</td>
 </tr>
 <tr>
 <td>Detect 55 KB Markdown without visuals</td>
-<td align="right">0.589 ms</td>
-<td align="right">0.855 ms</td>
+<td align="right">0.323 ms</td>
+<td align="right">0.713 ms</td>
 </tr>
 <tr>
 <td>Detect 55 KB Markdown with a chart</td>
-<td align="right">0.669 ms</td>
-<td align="right">0.937 ms</td>
+<td align="right">0.345 ms</td>
+<td align="right">0.730 ms</td>
 </tr>
 <tr>
 <td>Streaming transformer, 30 growing frames after one chart</td>
-<td align="right">18.557 ms total</td>
-<td align="right">45.139 ms total</td>
+<td align="right">9.284 ms total</td>
+<td align="right">23.277 ms total</td>
 </tr>
 </tbody></table>
 <p>These are single-machine microbenchmarks; absolute timings depend on hardware and load. The useful result is that native rendering stays around 1 ms per typical visualization and detection of a 55 KB markdown answer is sub-millisecond, so streaming frames remain practical.</p>

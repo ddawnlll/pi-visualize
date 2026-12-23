@@ -135,19 +135,19 @@ Run `npm run bench` to regenerate [`docs/benchmarks.json`](docs/benchmarks.json)
 
 | Benchmark | p50 | p95 |
 |---|---:|---:|
-| Native table 120×5 | 1.15 ms | 1.45 ms |
-| HTML table 120×5 | 0.97 ms | 1.20 ms |
-| Native bar chart 120×3 | 1.19 ms | 1.59 ms |
-| HTML line chart 120×3 | 1.04 ms | 1.75 ms |
-| Native progress 20 items | 0.19 ms | 0.31 ms |
-| Native Mermaid 13 nodes | 0.67 ms | 4.69 ms |
-| Native D2 16 nodes / 24 edges | 1.65 ms | 4.62 ms |
-| HTML D2 SVG 16 nodes / 24 edges | 1.86 ms | 4.65 ms |
-| Native LaTeX | 0.08 ms | 0.12 ms |
-| Sanitize 4.6 KB HTML | 0.41 ms | 0.64 ms |
-| Detect 55 KB Markdown (no visuals) | 0.59 ms | 0.86 ms |
-| Detect 55 KB Markdown (one chart) | 0.67 ms | 0.94 ms |
-| Streaming transformer, 30 growing frames after one chart | 18.56 ms total | 45.14 ms total |
+| Native table 120×5 | 0.56 ms | 2.93 ms |
+| HTML table 120×5 | 0.63 ms | 1.37 ms |
+| Native bar chart 120×3 | 0.32 ms | 1.10 ms |
+| HTML line chart 120×3 | 0.57 ms | 1.10 ms |
+| Native progress 20 items | 0.05 ms | 0.26 ms |
+| Native Mermaid 13 nodes | 0.56 ms | 3.91 ms |
+| Native D2 16 nodes / 24 edges | 1.31 ms | 5.36 ms |
+| HTML D2 SVG 16 nodes / 24 edges | 1.60 ms | 5.03 ms |
+| Native LaTeX | 0.06 ms | 0.13 ms |
+| Sanitize 4.6 KB HTML | 0.37 ms | 0.81 ms |
+| Detect 55 KB Markdown (no visuals) | 0.32 ms | 0.71 ms |
+| Detect 55 KB Markdown (one chart) | 0.35 ms | 0.73 ms |
+| Streaming transformer, 30 growing frames after one chart | 9.28 ms total | 23.28 ms total |
 
 Single-machine microbenchmarks; absolute numbers vary by hardware and load. See [Comparison](docs/COMPARISON.md) for methodology.
 

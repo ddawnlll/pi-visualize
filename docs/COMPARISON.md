@@ -77,18 +77,18 @@ Environment for the recorded run: Windows 11 x64, Node 26.15.1 (`win32`, `x64`).
 
 | Benchmark | p50 | p95 |
 |---|---:|---:|
-| Native table 120×5 | 1.152 ms | 1.447 ms |
-| HTML table 120×5 | 0.974 ms | 1.201 ms |
-| Native bar chart 120×3 | 1.191 ms | 1.587 ms |
-| HTML line chart 120×3 | 1.040 ms | 1.746 ms |
-| Native progress 20 | 0.192 ms | 0.314 ms |
-| Native Mermaid 13 nodes | 0.667 ms | 4.686 ms |
-| Native D2 16 nodes / 24 edges | 1.652 ms | 4.615 ms |
-| HTML D2 SVG 16 nodes / 24 edges | 1.861 ms | 4.653 ms |
-| Native LaTeX | 0.075 ms | 0.121 ms |
-| Sanitize 4.6 KB HTML | 0.408 ms | 0.641 ms |
-| Detect 55 KB Markdown without visuals | 0.589 ms | 0.855 ms |
-| Detect 55 KB Markdown with a chart | 0.669 ms | 0.937 ms |
-| Streaming transformer, 30 growing frames after one chart | 18.557 ms total | 45.139 ms total |
+| Native table 120×5 | 0.563 ms | 2.928 ms |
+| HTML table 120×5 | 0.630 ms | 1.372 ms |
+| Native bar chart 120×3 | 0.323 ms | 1.095 ms |
+| HTML line chart 120×3 | 0.567 ms | 1.101 ms |
+| Native progress 20 | 0.049 ms | 0.258 ms |
+| Native Mermaid 13 nodes | 0.562 ms | 3.907 ms |
+| Native D2 16 nodes / 24 edges | 1.310 ms | 5.357 ms |
+| HTML D2 SVG 16 nodes / 24 edges | 1.599 ms | 5.031 ms |
+| Native LaTeX | 0.060 ms | 0.130 ms |
+| Sanitize 4.6 KB HTML | 0.370 ms | 0.814 ms |
+| Detect 55 KB Markdown without visuals | 0.323 ms | 0.713 ms |
+| Detect 55 KB Markdown with a chart | 0.345 ms | 0.730 ms |
+| Streaming transformer, 30 growing frames after one chart | 9.284 ms total | 23.277 ms total |
 
 These are single-machine microbenchmarks; absolute timings depend on hardware and load. The useful result is that native rendering stays around 1 ms per typical visualization and detection of a 55 KB markdown answer is sub-millisecond, so streaming frames remain practical.
