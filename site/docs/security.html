@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security &amp; Limits — pi-visualize</title>
+<meta name="description" content="Sanitizer allowlist, CSP, shell-free browser launch, hard resource caps.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap inner">
+  <a class="brand" href="../index.html"><span class="mark">PV</span>pi-visualize</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <a href="usage.html">Usage</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="security.html" class="active">Security</a>
+    <a href="comparison.html">Before / After</a>
+    <a href="development.html">Development</a>
+    <a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub</a>
+  </div>
+</div></nav>
+<div class="wrap"><div class="doc-shell"><aside class="doc-nav">
+<a href="../index.html">← Home</a>
+<a href="usage.html">Usage</a>
+<a href="architecture.html">Architecture</a>
+<a href="security.html" class="active">Security &amp; Limits</a>
+<a href="comparison.html">Before / After</a>
+<a href="development.html">Development</a>
+<a href="port-plan.html">Public-API Port Plan</a>
+<a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub repository</a>
+</aside><article class="doc-content"><h1>Security and limits</h1>
+<p>Model-generated content is treated as untrusted. This extension renders it in the terminal, embeds it in local HTML/SVG artifacts, and can open those artifacts in a browser; each path has explicit safeguards.</p>
+<h2>No script execution</h2>
+<p>Generated browser pages:</p>
+<ul>
+<li>contain no <code>&lt;script&gt;</code> elements, event-handler attributes, forms, frames, objects, or embeds;</li>
+<li>include a strict Content-Security-Policy meta tag:</li>
+</ul>
+<pre><code class="language-text">default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; font-src &#39;none&#39;;
+script-src &#39;none&#39;; object-src &#39;none&#39;; frame-src &#39;none&#39;; connect-src &#39;none&#39;;
+base-uri &#39;none&#39;; form-action &#39;none&#39;
+</code></pre>
+<ul>
+<li>load no external stylesheets, fonts, scripts, images, or network resources;</li>
+<li>render dynamically generated SVG from escaped values only (charts, D2) or sanitized raw SVG (allowlist);</li>
+<li>keep raw user HTML inside a sanitized fragment within the trusted shell.</li>
+</ul>
+<h2>HTML/SVG sanitizer</h2>
+<p><code>src/visualization/sanitize.ts</code> rebuilds markup from tokens instead of filtering with blind regex deletion:</p>
+<ul>
+<li><strong>Allowed HTML tags:</strong> headings, paragraphs, lists, tables, inline formatting, links (<code>http</code>, <code>https</code>, <code>mailto</code>, <code>#</code>, relative), images with <code>data:image/...;base64</code> sources, <code>details</code>/<code>summary</code>, <code>figure</code>/<code>figcaption</code>, semantic containers.</li>
+<li><strong>Allowed SVG tags:</strong> <code>svg</code>, <code>g</code>, <code>defs</code>, shapes, paths, text/tspan, gradients/stops, clip paths, masks, patterns, markers. No <code>use</code>, <code>image</code>, <code>a</code>, <code>foreignObject</code>, animation, or scripts.</li>
+<li><strong>Dropped with content:</strong> <code>script</code>, <code>style</code>, <code>iframe</code>, <code>frame</code>, <code>frameset</code>, <code>object</code>, <code>embed</code>, <code>applet</code>, <code>svg</code> inside HTML, <code>math</code>, <code>template</code>, <code>noscript</code>, <code>textarea</code>, <code>title</code>, forms, inputs, buttons, selects, media, canvas, link/meta/base, plus SVG&#39;s <code>use</code>/<code>image</code>/<code>foreignObject</code>/animation elements.</li>
+<li><strong>Attributes:</strong> global <code>class</code>, <code>id</code>, <code>title</code>, filtered <code>style</code>; <code>href</code> for <code>&lt;a&gt;</code> (safe schemes only); <code>src</code>/<code>alt</code>/<code>width</code>/<code>height</code> for data-URL images; table <code>align</code>/<code>colspan</code>/<code>rowspan</code>; safe SVG presentation attributes. Any <code>on*</code> attribute is removed.</li>
+<li><strong>CSS:</strong> only an allowlist of layout/typography/color properties is kept; values containing <code>url(</code>, <code>expression(</code>, <code>javascript:</code>, <code>@import</code>, <code>behavior</code>, <code>-moz-binding</code>, backslashes, or controls are dropped.</li>
+<li><strong>URLs:</strong> only <code>http(s):</code>, <code>mailto:</code>, <code>#</code>, relative paths, and base64 <code>data:image/(png|jpeg|gif|webp)</code> are accepted. <code>javascript:</code> and control characters are rejected.</li>
+<li><strong>SVG dimensions</strong> parsed for raw SVG are capped at 4096 pixels.</li>
+</ul>
+<p>Removed elements/attributes produce renderer notes in the artifact and tool result. The original source is saved as <code>source.html</code>/<code>source.svg</code> for reference; it is never opened directly by <code>/viz open</code> (only the generated <code>render.html</code> is opened).</p>
+<h3>Defensive rendering</h3>
+<p>Even if a sanitizer gap existed, the CSP blocks scripts and network loading, and generated pages contain no script tags to execute. HTML output is additionally size-capped. The sanitizer is still tested against common XSS vectors (script elements, event handlers, <code>javascript:</code> links, <code>url()</code>/<code>expression()</code> CSS, SVG handlers/foreignObject, non-image data URLs).</p>
+<h2>Terminal safety</h2>
+<ul>
+<li>Model text drawn in the terminal passes through local <code>sanitizeTerminalText</code>, which removes CSI/OSC/DCS/APC escape sequences and C0/C1 controls before labels/fallback text are rendered.</li>
+<li>Native text previews are plain Unicode; SGR styling is applied only by the host renderer from theme tokens.</li>
+<li>Markdown fence titles are stripped of Markdown punctuation before bolding; raw fences fall back to normal Markdown code rendering.</li>
+</ul>
+<h2>Browser launcher</h2>
+<ul>
+<li><code>/viz open</code> resolves ids against the current session store only; ids must match <code>^[a-z][a-z0-9-]{1,32}-[a-f0-9]{12}$</code> and paths are checked to stay inside the artifact directory.</li>
+<li><code>openArtifactInBrowser</code> validates an absolute <code>.html</code> file path, regular file type, size limit, and <code>.html</code> extension before launching.</li>
+<li>No shell is invoked: Windows uses <code>rundll32.exe url.dll,FileProtocolHandler &lt;path&gt;</code>, macOS uses <code>open &lt;path&gt;</code>, Linux uses <code>xdg-open &lt;path&gt;</code>, passing arguments as an array and returning launch errors to the caller.</li>
+<li><code>/viz open</code> never accepts arbitrary paths from the model; the tool&#39;s <code>open</code> boolean only opens the HTML file it just created.</li>
+</ul>
+<h2>Resource limits</h2>
+<p>Defined in <code>src/visualization/types.ts</code> (<code>VISUALIZATION_LIMITS</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Text source (UTF-8)</td>
+<td align="right">128 KiB</td>
+</tr>
+<tr>
+<td>Image bytes / image data URL</td>
+<td align="right">1 MiB / 2 MiB</td>
+</tr>
+<tr>
+<td>Generated HTML</td>
+<td align="right">512 KiB</td>
+</tr>
+<tr>
+<td>Native preview</td>
+<td align="right">32 KiB</td>
+</tr>
+<tr>
+<td>Persisted preview (tool/entry)</td>
+<td align="right">16 KiB</td>
+</tr>
+<tr>
+<td>Table</td>
+<td align="right">200 rows × 24 columns, 120 chars/cell</td>
+</tr>
+<tr>
+<td>Chart</td>
+<td align="right">200 points, 8 series</td>
+</tr>
+<tr>
+<td>Progress</td>
+<td align="right">50 items, 80-char labels</td>
+</tr>
+<tr>
+<td>D2 / Mermaid input model</td>
+<td align="right">80 nodes, 160 edges</td>
+</tr>
+<tr>
+<td>Stored file</td>
+<td align="right">2 MiB</td>
+</tr>
+<tr>
+<td>Artifacts per session</td>
+<td align="right">100</td>
+</tr>
+<tr>
+<td>Session artifact storage</td>
+<td align="right">20 MiB</td>
+</tr>
+<tr>
+<td>Auto-detected artifacts per message</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>Markdown transformer input</td>
+<td align="right">256 KiB</td>
+</tr>
+<tr>
+<td>Render cache</td>
+<td align="right">64 entries</td>
+</tr>
+<tr>
+<td>Title length</td>
+<td align="right">120 chars</td>
+</tr>
+</tbody></table>
+<p>Oversized/truncated data is marked in artifact warnings and stats; limiter counts are enforced before writing files.</p>
+<h2>Images</h2>
+<ul>
+<li>Formats: PNG, JPEG, GIF, WebP detected by magic bytes (declared Data URL MIME type is not trusted).</li>
+<li>Dimensions come from public <code>@earendil-works/pi-tui</code> <code>getImageDimensions</code>.</li>
+<li>Images are copied into the artifact directory (<code>image.&lt;ext&gt;</code>) and embedded as data URLs in HTML only.</li>
+<li>Clipboard paste remains a host/editor feature; the extension does not use private clipboard hooks.</li>
+<li>BMP conversion via Pi-Bolt&#39;s bundled Photon module is not part of the standalone package; unsupported formats are rejected with a clear message.</li>
+</ul>
+<h2>Reporting</h2>
+<p>If you find a security issue, open a private security advisory on the GitHub repository or contact the maintainer rather than filing a public issue with exploit details.</p>
+</article></div></div>
+<footer><div class="wrap inner"><span>pi-visualize · MIT License · built for Pi and Pi-Bolt</span><span><a href="https://github.com/ddawnlll/pi-visualize">github.com/ddawnlll/pi-visualize</a> · <a href="https://ddawnlll.github.io/pi-visualize/">GitHub Pages</a></span></div></footer>
+</body>
+</html>

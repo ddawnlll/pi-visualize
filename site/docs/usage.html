@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage — pi-visualize</title>
+<meta name="description" content="Install, tool reference, fence syntax, auto-detection, /viz commands, storage.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap inner">
+  <a class="brand" href="../index.html"><span class="mark">PV</span>pi-visualize</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <a href="usage.html" class="active">Usage</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="security.html">Security</a>
+    <a href="comparison.html">Before / After</a>
+    <a href="development.html">Development</a>
+    <a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub</a>
+  </div>
+</div></nav>
+<div class="wrap"><div class="doc-shell"><aside class="doc-nav">
+<a href="../index.html">← Home</a>
+<a href="usage.html" class="active">Usage</a>
+<a href="architecture.html">Architecture</a>
+<a href="security.html">Security &amp; Limits</a>
+<a href="comparison.html">Before / After</a>
+<a href="development.html">Development</a>
+<a href="port-plan.html">Public-API Port Plan</a>
+<a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub repository</a>
+</aside><article class="doc-content"><h1>Usage</h1>
+<h2>Install</h2>
+<p>From GitHub as a Pi package:</p>
+<pre><code class="language-bash">pi install git:github.com/ddawnlll/pi-visualize
+</code></pre>
+<p>With the Pi-Bolt executable, use <code>pi-bolt install git:github.com/ddawnlll/pi-visualize</code>. To try a local checkout for one run:</p>
+<pre><code class="language-bash">pi -e ./path/to/pi-visualize
+</code></pre>
+<p>The package is also a normal Pi package directory: for local development, copy it into an extensions location or load it with <code>-e ./src/extension/index.ts</code>.</p>
+<p>Remove it with:</p>
+<pre><code class="language-bash">pi remove git:github.com/ddawnlll/pi-visualize
+</code></pre>
+<p>Reload after changing settings or package files with <code>/reload</code>.</p>
+<h2>The <code>visualize</code> tool</h2>
+<p>The model calls <code>visualize</code> with:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>kind</code></td>
+<td>yes</td>
+<td><code>table</code>, <code>chart</code>, <code>progress</code>, <code>mermaid</code>, <code>d2</code>, <code>latex</code>, <code>svg</code>, <code>html</code>, or <code>image</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>yes</td>
+<td>Raw source text, or a local image path / <code>data:image/...;base64,...</code> URL for <code>image</code></td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>no</td>
+<td>Short title for the card and HTML artifact</td>
+</tr>
+<tr>
+<td><code>chartType</code></td>
+<td>no</td>
+<td><code>bar</code> (default) or <code>line</code>, for <code>kind: &quot;chart&quot;</code></td>
+</tr>
+<tr>
+<td><code>open</code></td>
+<td>no</td>
+<td>Open the saved HTML artifact in the default browser after rendering (default <code>false</code>)</td>
+</tr>
+</tbody></table>
+<p>Examples:</p>
+<pre><code class="language-json">{ &quot;kind&quot;: &quot;chart&quot;, &quot;title&quot;: &quot;Quarterly Revenue&quot;, &quot;chartType&quot;: &quot;bar&quot;, &quot;source&quot;: &quot;{\&quot;labels\&quot;:[\&quot;Q1\&quot;,\&quot;Q2\&quot;,\&quot;Q3\&quot;,\&quot;Q4\&quot;],\&quot;values\&quot;:[120,150,135,180]}&quot; }
+</code></pre>
+<pre><code class="language-json">{ &quot;kind&quot;: &quot;progress&quot;, &quot;title&quot;: &quot;Release Status&quot;, &quot;source&quot;: &quot;Build: 75%\nTests: 3/10\nDocs: 100%\nRelease: 0%&quot; }
+</code></pre>
+<pre><code class="language-json">{ &quot;kind&quot;: &quot;table&quot;, &quot;title&quot;: &quot;Top Regions&quot;, &quot;source&quot;: &quot;| Region | Units |\n|---|---:|\n| North | 42 |\n| South | 31 |&quot; }
+</code></pre>
+<pre><code class="language-json">{ &quot;kind&quot;: &quot;d2&quot;, &quot;title&quot;: &quot;Request Flow&quot;, &quot;source&quot;: &quot;direction: right\nclient: Client -&gt; api: API\napi -&gt; db: Database\napi -&gt; client: response\ndb -&gt; api: rows&quot; }
+</code></pre>
+<pre><code class="language-json">{ &quot;kind&quot;: &quot;latex&quot;, &quot;title&quot;: &quot;Quadratic Formula&quot;, &quot;source&quot;: &quot;\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}&quot; }
+</code></pre>
+<pre><code class="language-json">{ &quot;kind&quot;: &quot;image&quot;, &quot;title&quot;: &quot;Screenshot&quot;, &quot;source&quot;: &quot;C:\\Users\\me\\Pictures\\example.png&quot; }
+</code></pre>
+<p>The tool returns:</p>
+<ul>
+<li>text with the artifact id, saved HTML/source/text paths, warnings, and a bounded preview for the model;</li>
+<li>an image content block for image artifacts so hosts with inline image support display it;</li>
+<li><code>details</code> containing the artifact summary and preview, persisted in the session.</li>
+</ul>
+<h2>Source formats</h2>
+<h3>Table</h3>
+<ul>
+<li>Markdown GFM table with a separator row.</li>
+<li>CSV/TSV/semicolon-delimited text with an optional quoted-field parser.</li>
+<li>JSON: <code>{ &quot;headers&quot;: [...], &quot;rows&quot;: [[...], ...] }</code>, <code>{ &quot;rows&quot;: [{...}, ...] }</code>, or an array of objects/arrays.</li>
+</ul>
+<p>Cells are cleaned (inline Markdown markers stripped), truncated to 120 characters, and capped at 200 rows / 24 columns. The terminal preview shows up to 40 rows; the HTML artifact keeps all capped rows.</p>
+<h3>Chart</h3>
+<ul>
+<li>JSON <code>{ &quot;labels&quot;: [...], &quot;values&quot;: [...] }</code>.</li>
+<li>JSON <code>{ &quot;labels&quot;: [...], &quot;series&quot;: [{ &quot;name&quot;: &quot;Revenue&quot;, &quot;values&quot;: [...] }] }</code>.</li>
+<li>JSON <code>{ &quot;type&quot;: &quot;line&quot;, &quot;labels&quot;: [...], &quot;values&quot;: [...] }</code> (tool <code>chartType</code> overrides).</li>
+<li>CSV with labels in the first column and numeric series in the remaining columns.</li>
+<li>Lines like <code>Jan: 10</code>, <code>Feb, 20</code>, or <code>Jan 10</code>.</li>
+</ul>
+<p>Limits: 200 points, 8 series. Terminal previews show up to 40 points for bar charts. HTML charts are inline SVG with <code>&lt;title&gt;</code> tooltips and legend.</p>
+<h3>Progress</h3>
+<ul>
+<li>JSON <code>{ &quot;items&quot;: [{ &quot;label&quot;: &quot;Build&quot;, &quot;value&quot;: 75, &quot;max&quot;: 100 }] }</code> (or an array).</li>
+<li><code>Label: 75%</code>, <code>Label: 3/10</code>, <code>- [x] Done</code>, <code>- [ ] Todo</code>.</li>
+<li>Values are clamped to <code>[0, max]</code>; 50 items maximum.</li>
+</ul>
+<h3>Mermaid</h3>
+<p>Pass Mermaid source to <code>kind: &quot;mermaid&quot;</code>. <code>lovely-mermaid</code> renders flowcharts, state, sequence, class, ER, pie, timeline, mindmap, and gitGraph diagrams to Unicode box-drawing art. Wrapped/unsupported diagrams keep their source with a note. Native rendering fails gracefully with a warning; the HTML artifact still stores the source and a terminal rendering.</p>
+<h3>D2</h3>
+<p>Supported graph-oriented subset:</p>
+<ul>
+<li><code>a -&gt; b</code>, <code>a &lt;- b</code>, <code>a &lt;-&gt; b</code>, <code>a -- b</code>, and chains such as <code>a -&gt; b -&gt; c</code>.</li>
+<li>Node labels: <code>a: Label</code> or <code>a: &quot;Quoted label&quot;</code>.</li>
+<li>Edge labels: <code>a -&gt; b: label</code>.</li>
+<li><code>direction: right|down|left|up</code> (default <code>down</code>).</li>
+<li><code>#</code> comments; braces are flattened; style/layout properties are ignored.</li>
+</ul>
+<p>Complex D2 layout is outside the subset; use Mermaid or pass a simpler graph. Limits: 80 nodes, 160 edges.</p>
+<h3>LaTeX</h3>
+<p>LaTeX math is rendered with Pi&#39;s built-in Unicode renderer (<code>renderLatex</code> with display layout). Unsupported expressions keep the original source and add a warning. Wrappers such as <code>$$...$$</code>, <code>\[...\]</code>, and <code>\(...\)</code> are stripped before rendering.</p>
+<h3>SVG and HTML</h3>
+<p>Raw markup is sanitized against an allowlist. Generated pages add a strict CSP and never include scripts or external resources. HTML is displayed in a semantic wrapper; SVG is embedded inline. Removed elements/attributes are listed as notes.</p>
+<h3>Image</h3>
+<p><code>source</code> may be:</p>
+<ul>
+<li>an absolute or cwd-relative local path to PNG, JPEG, GIF, or WebP;</li>
+<li>a base64 <code>data:image/...;base64,...</code> URL.</li>
+</ul>
+<p>Files are validated by magic bytes, capped at 1 MiB decoded (2 MiB data URL), copied under <code>image.&lt;ext&gt;</code>, embedded in HTML as a data URL, and returned as an image content block. BMP conversion is not included in the standalone package.</p>
+<h2>Markdown visualization fences</h2>
+<p>In assistant/user text, top-level fences with these languages render inline in the terminal:</p>
+<pre><code class="language-markdown">```chart bar Revenue
+Month,Revenue
+Jan,10
+Feb,20
+```
+</code></pre>
+<ul>
+<li><code>chart [bar|line] [title]</code></li>
+<li><code>progress [title]</code></li>
+<li><code>d2 [title]</code></li>
+<li><code>latex [title]</code></li>
+<li><code>table [title]</code></li>
+<li><code>viz &lt;kind&gt; [title]</code> (e.g. <code>viz chart bar Revenue</code>)</li>
+</ul>
+<p><code>mermaid</code> fences stay with Pi&#39;s own Mermaid rendering. Visualizations that fit the terminal width are emitted as Unicode rows; if a diagram/math block needs more columns, streaming keeps the raw fence and the final message adds a <code>Visualization not rendered</code> note. During streaming, an unfinished fence stays raw until enough source parses.</p>
+<h2>Automatic detection</h2>
+<p>At <code>message_end</code> for assistant messages in TUI and RPC modes, the extension scans for:</p>
+<ul>
+<li>visualization fences listed above plus <code>mermaid</code>, <code>math</code>, <code>csv</code>;</li>
+<li>GFM tables outside code fences.</li>
+</ul>
+<p>Up to four new artifacts per message are saved; duplicates already present on the current branch are skipped. Extra or oversized blocks are skipped without changing the answer. Each new artifact appends an expandable <code>[viz] ... /viz open &lt;id&gt;</code> entry. Print and JSON modes skip automatic saving.</p>
+<h2><code>/viz</code> commands</h2>
+<pre><code class="language-text">/viz list
+/viz show [id | latest]
+/viz open [id | latest]
+/viz help
+</code></pre>
+<ul>
+<li><code>list</code> shows up to 20 recent artifacts in the current session.</li>
+<li><code>show</code> prints the terminal preview plus HTML/source paths and notes.</li>
+<li><code>open</code> launches the saved HTML artifact with the shell-free platform launcher.</li>
+<li>With no id, <code>show</code> and <code>open</code> use the latest artifact.</li>
+</ul>
+<h2>Artifact layout</h2>
+<p>Default root: <code>&lt;agentDir&gt;/visualizations/&lt;safe-session-id&gt;/&lt;artifact-id&gt;/</code>.</p>
+<pre><code class="language-text">manifest.json     schemaVersion 1, kind, title, source, options, hashes, files, stats, warnings
+source.&lt;ext&gt;      .mmd (Mermaid), .d2, .tex, .svg, .html, or .txt
+render.txt        native terminal rendering (plain Unicode)
+render.html       self-contained browser artifact with CSP
+image.&lt;ext&gt;       image bytes (for kind=image)
+</code></pre>
+<p>Paths are validated before loading/opening; artifact ids must match <code>&lt;kind&gt;-&lt;12 hex&gt;</code>. Defaults can be overridden through <code>createVisualizeExtension({ artifactsRoot })</code> for embedding/tests.</p>
+<h2>Limits</h2>
+<p>See <a href="security.html">Security</a> for the complete table. Highlights: 128 KiB text source, 1 MiB image, 512 KiB generated HTML, 2 MiB per stored artifact file, 100 artifacts / 20 MiB per session window.</p>
+<h2>Troubleshooting</h2>
+<ul>
+<li><strong><code>visualize</code> tool missing:</strong> confirm the package is installed/loaded (<code>pi list</code>, or <code>pi -e ./path/to/pi-visualize</code>), then <code>/reload</code> or restart Pi. The tool is active by default once the extension loads.</li>
+<li><strong><code>/viz open</code> does nothing:</strong> verify the <code>.html</code> file exists under the artifact directory and that the platform launcher (<code>xdg-open</code>, <code>open</code>, <code>rundll32</code>) is available; open the printed path manually if needed.</li>
+<li><strong>Browser capture fails:</strong> set <code>CHROME_PATH</code> to a Chrome/Chromium/Edge binary when running <code>npm run capture</code>.</li>
+<li><strong>Artifact limit reached:</strong> remove old session directories under <code>&lt;agentDir&gt;/visualizations/</code>.</li>
+</ul>
+</article></div></div>
+<footer><div class="wrap inner"><span>pi-visualize · MIT License · built for Pi and Pi-Bolt</span><span><a href="https://github.com/ddawnlll/pi-visualize">github.com/ddawnlll/pi-visualize</a> · <a href="https://ddawnlll.github.io/pi-visualize/">GitHub Pages</a></span></div></footer>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture — pi-visualize</title>
+<meta name="description" content="Engine vs extension split, artifact schema, native/HTML renderers, streaming.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap inner">
+  <a class="brand" href="../index.html"><span class="mark">PV</span>pi-visualize</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <a href="usage.html">Usage</a>
+    <a href="architecture.html" class="active">Architecture</a>
+    <a href="security.html">Security</a>
+    <a href="comparison.html">Before / After</a>
+    <a href="development.html">Development</a>
+    <a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub</a>
+  </div>
+</div></nav>
+<div class="wrap"><div class="doc-shell"><aside class="doc-nav">
+<a href="../index.html">← Home</a>
+<a href="usage.html">Usage</a>
+<a href="architecture.html" class="active">Architecture</a>
+<a href="security.html">Security &amp; Limits</a>
+<a href="comparison.html">Before / After</a>
+<a href="development.html">Development</a>
+<a href="port-plan.html">Public-API Port Plan</a>
+<a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub repository</a>
+</aside><article class="doc-content"><h1>Architecture</h1>
+<p><code>pi-visualize</code> separates the visualization engine from conversation rendering and from Pi host integration. The engine is synchronous/pure for text rendering (async only for image resolution and disk writes), so the same code powers the LLM tool, Markdown streaming transformer, automatic detection, benchmarks, and comparison generator.</p>
+<h2>Module map</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/visualization/types.ts</code></td>
+<td>Typed artifact schema, visualization kinds, options, limits, title normalization</td>
+</tr>
+<tr>
+<td><code>src/visualization/parse.ts</code></td>
+<td>Table/chart/progress parsers (JSON, CSV, Markdown, lines) with caps/truncation</td>
+</tr>
+<tr>
+<td><code>src/visualization/detect.ts</code></td>
+<td>Markdown fence scanner, info-string parsing, automatic detection</td>
+</tr>
+<tr>
+<td><code>src/visualization/d2.ts</code></td>
+<td>D2 subset parser, D2-to-Mermaid bridge, graph model</td>
+</tr>
+<tr>
+<td><code>src/visualization/mermaid.ts</code></td>
+<td><code>lovely-mermaid</code> adapter for Unicode terminal rendering</td>
+</tr>
+<tr>
+<td><code>src/visualization/render-text.ts</code></td>
+<td>Native Unicode renderers for every kind and preview fallbacks</td>
+</tr>
+<tr>
+<td><code>src/visualization/sanitize.ts</code></td>
+<td>HTML/SVG allowlist sanitizer, CSS sanitizer, escaping helpers</td>
+</tr>
+<tr>
+<td><code>src/visualization/render-html.ts</code></td>
+<td>Self-contained HTML pages, SVG charts, D2 SVG layout, CSP</td>
+</tr>
+<tr>
+<td><code>src/visualization/store.ts</code></td>
+<td>Artifact manifest/store, session limits, artifact ids, safe browser launcher</td>
+</tr>
+<tr>
+<td><code>src/visualization/hash.ts</code></td>
+<td>Dependency-free synchronous SHA-256 for content ids/hashes</td>
+</tr>
+<tr>
+<td><code>src/visualization/image.ts</code></td>
+<td>Image magic-byte sniffing and dimensions through public pi-tui API</td>
+</tr>
+<tr>
+<td><code>src/visualization/terminal-text.ts</code></td>
+<td>Local terminal text sanitization and plain-width truncation for public Pi compatibility</td>
+</tr>
+<tr>
+<td><code>src/visualization/markdown-transform.ts</code></td>
+<td>Streaming Markdown transformer and render cache</td>
+</tr>
+<tr>
+<td><code>src/visualization/engine.ts</code></td>
+<td>Validation, image resolution, render orchestration, artifact creation</td>
+</tr>
+<tr>
+<td><code>src/visualization/index.ts</code></td>
+<td>Engine public exports</td>
+</tr>
+<tr>
+<td><code>src/extension/index.ts</code></td>
+<td>Pi extension entry: tool, commands, events, markdown transformer, entry renderer</td>
+</tr>
+<tr>
+<td><code>src/extension/renderer.ts</code></td>
+<td>Width-aware TUI cards for tool call/result and automatic entries</td>
+</tr>
+<tr>
+<td><code>src/extension/types.ts</code></td>
+<td>Persisted tool details and entry data shapes</td>
+</tr>
+</tbody></table>
+<h2>Typed artifact schema</h2>
+<p><code>VisualizationArtifact</code> (schema version 1) is written to <code>manifest.json</code>:</p>
+<pre><code class="language-ts">interface VisualizationArtifact {
+  schemaVersion: 1;
+  id: string;              // &lt;kind&gt;-&lt;sha256(title + options + source).slice(0,12)&gt;
+  kind: VisualizationKind; // table | chart | progress | mermaid | d2 | latex | svg | html | image
+  title: string;
+  source: string;          // original source; images store their origin descriptor
+  options: VisualizationOptions;
+  sessionId: string;
+  cwd: string;
+  createdAt: string;
+  sourceHash: string;
+  files: { manifest: string; source: string; html: string; text: string; image?: string };
+  warnings: string[];
+  stats: ArtifactStats;
+}
+</code></pre>
+<p><code>VisualizationArtifactSummary</code> adds absolute paths (<code>manifestPath</code>, <code>sourcePath</code>, <code>htmlPath</code>, <code>textPath</code>, optional <code>imagePath</code>) and is persisted in tool result <code>details</code> and <code>rich-viz-artifact</code> custom entries. Tool results also store a bounded native preview so history renders even if files are unavailable; the TUI card re-reads <code>manifest.json</code> and re-renders from the original source at the current terminal width when possible.</p>
+<h2>Render pipeline</h2>
+<ol>
+<li><strong>Validate</strong> source size, kind, options; normalize title.</li>
+<li><strong>Resolve images</strong> (if any) from file/Data URL, verify magic bytes and limits, compute dimensions.</li>
+<li><strong>Render native</strong>: <code>renderNative(input, { width, image })</code> → plain Unicode text, warnings, stats, <code>fits</code>.</li>
+<li><strong>Render browser</strong>: <code>renderHtml(input, { image })</code> → complete HTML with CSP, inline CSS/SVG, escaped values, sanitized raw markup.</li>
+<li><strong>Persist</strong>: <code>createArtifact</code> writes manifest, original source, native text, HTML, and image bytes under <code>&lt;agentDir&gt;/visualizations/&lt;session&gt;/&lt;id&gt;/</code>.</li>
+<li><strong>Present</strong>: the extension turns details into a width-aware tool card; Markdown fences are replaced by inline code spans; auto-detected artifacts append custom entries.</li>
+</ol>
+<p>The same input hashes to the same id; repeated calls are idempotent and return the existing manifest.</p>
+<h2>Streaming Markdown transformer</h2>
+<p><code>createVisualizationMarkdownTransformer</code> is registered for <code>user</code>, <code>assistant</code>, <code>summary</code>, and <code>custom</code> surfaces. On each streaming frame it:</p>
+<ol>
+<li>Fast-checks for a supported fence tag using an incremental prefix search.</li>
+<li>Scans top-level fences, leaving ordinary code blocks and Mermaid fences untouched.</li>
+<li>Renders each supported fence with the native renderer at the available width, caching by <code>(width, kind, options, source)</code> (64 entries).</li>
+<li>Emits each rendered row as a Markdown code span with hard line breaks so spacing and box-drawing characters survive Markdown rendering.</li>
+<li>Keeps unfinished/invalid/overflowing fences raw while streaming; on the final message, overflow or errors show the raw fence plus a <code>Visualization not rendered</code> note.</li>
+</ol>
+<p>Inputs over 256 KiB bypass the transformer to bound per-frame work.</p>
+<h2>Automatic detection</h2>
+<p>At assistant <code>message_end</code> (TUI/RPC only), <code>detectVisualizations(text)</code>:</p>
+<ul>
+<li>scans fenced blocks, including unclosed ones at the end of a message;</li>
+<li>maps <code>mermaid</code>, <code>d2</code>, <code>latex</code>/<code>math</code>, <code>chart</code>, <code>progress</code>, <code>table</code>, <code>csv</code>, and <code>viz &lt;kind&gt;</code> to typed inputs;</li>
+<li>finds GFM tables outside fences by validating header/separator/body rows;</li>
+<li>deduplicates by kind+source and bounds to four candidates per message.</li>
+</ul>
+<p>The extension saves each candidate, appends a <code>rich-viz-artifact</code> entry, and tracks saved ids from the active session branch (<code>session_start</code> / <code>session_tree</code>) to avoid duplicate entries. Auto-save failures are swallowed so they never break the assistant reply.</p>
+<h2>Extension integration</h2>
+<p>The entry exports <code>createVisualizeExtension(options)</code> and a default factory:</p>
+<ul>
+<li><code>pi.registerTool</code> — <code>visualize</code>, active by default, custom <code>renderCall</code>/<code>renderResult</code>.</li>
+<li><code>pi.registerMarkdownTransformer</code> — streaming native fences.</li>
+<li><code>pi.registerEntryRenderer(&quot;rich-viz-artifact&quot;)</code> — expandable artifact cards.</li>
+<li><code>pi.registerCommand(&quot;viz&quot;)</code> — <code>list</code>, <code>show</code>, <code>open</code>, <code>help</code>.</li>
+<li><code>pi.on(&quot;message_end&quot;)</code> — automatic detection.</li>
+<li><code>pi.on(&quot;session_start&quot; | &quot;session_tree&quot;)</code> — restore deduplication ids.</li>
+</ul>
+<p>Public API mapping and host-only notes are in <a href="port-plan.html">PORT_PLAN</a>. The test suite loads the real extension through upstream Pi&#39;s public <code>discoverAndLoadExtensions</code> loader and asserts all registrations.</p>
+<h2>Browser renderer details</h2>
+<ul>
+<li><strong>Charts:</strong> inline SVG with axes/grid/ticks, grouped bars or line series with null gaps, <code>&lt;title&gt;</code> tooltips on marks, and an HTML legend for multiple series.</li>
+<li><strong>D2:</strong> layered DAG layout (DFS removes back edges for layering), uniform node boxes, arrow markers, edge labels, and back-edge arcs below/right of the graph so cycles stay inside the viewBox.</li>
+<li><strong>Tables/progress:</strong> semantic HTML with responsive layout and ARIA progress values.</li>
+<li><strong>Mermaid/LaTeX:</strong> preformatted Unicode output plus original source in <code>&lt;details&gt;</code>.</li>
+<li><strong>Raw SVG/HTML:</strong> sanitized, then embedded in the trusted page shell.</li>
+<li><strong>Images:</strong> data URL inside a figure with dimensions/type caption.</li>
+</ul>
+<p>CSS respects light/dark color schemes and contains no external URLs.</p>
+</article></div></div>
+<footer><div class="wrap inner"><span>pi-visualize · MIT License · built for Pi and Pi-Bolt</span><span><a href="https://github.com/ddawnlll/pi-visualize">github.com/ddawnlll/pi-visualize</a> · <a href="https://ddawnlll.github.io/pi-visualize/">GitHub Pages</a></span></div></footer>
+</body>
+</html>

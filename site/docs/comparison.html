@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before / After — pi-visualize</title>
+<meta name="description" content="Feature comparison, generated screenshots, sample artifacts, benchmarks.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap inner">
+  <a class="brand" href="../index.html"><span class="mark">PV</span>pi-visualize</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <a href="usage.html">Usage</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="security.html">Security</a>
+    <a href="comparison.html" class="active">Before / After</a>
+    <a href="development.html">Development</a>
+    <a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub</a>
+  </div>
+</div></nav>
+<div class="wrap"><div class="doc-shell"><aside class="doc-nav">
+<a href="../index.html">← Home</a>
+<a href="usage.html">Usage</a>
+<a href="architecture.html">Architecture</a>
+<a href="security.html">Security &amp; Limits</a>
+<a href="comparison.html" class="active">Before / After</a>
+<a href="development.html">Development</a>
+<a href="port-plan.html">Public-API Port Plan</a>
+<a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub repository</a>
+</aside><article class="doc-content"><h1>Before/after comparison and benchmarks</h1>
+<p>All comparison images and browser screenshots are generated from actual extension output by <code>npm run capture</code>. The source and rendered text come from the compiled engine; browser screenshots are taken from the real generated HTML artifacts with headless Chrome/Edge. Regenerate them with:</p>
+<pre><code class="language-bash">npm install --ignore-scripts
+npm run capture
+</code></pre>
+<h2>Feature comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Plain Pi/Pi-Bolt Markdown before</th>
+<th>With <code>pi-visualize</code> after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tables</td>
+<td>GFM table source</td>
+<td>Aligned box table in terminal + responsive HTML table with original source</td>
+</tr>
+<tr>
+<td>Charts</td>
+<td>JSON/CSV code block or prose</td>
+<td>Unicode horizontal bar / line grid + inline SVG chart with axes, grid, legend, tooltips</td>
+</tr>
+<tr>
+<td>Progress</td>
+<td>Plain percentages/checklists</td>
+<td><code>█</code>/<code>░</code> progress bars + accessible HTML progress bars</td>
+</tr>
+<tr>
+<td>Mermaid</td>
+<td>Native/Mermaid fence depending on host</td>
+<td>Tool + auto-detection save Unicode diagram and HTML artifact; inline fence handling remains with host Mermaid transformer</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Raw D2 source</td>
+<td>Native Unicode diagram via D2→Mermaid bridge + inline SVG graph with edge labels and cycle-aware layout</td>
+</tr>
+<tr>
+<td>LaTeX</td>
+<td>Raw LaTeX/partial host rendering</td>
+<td>Unicode display math + HTML artifact</td>
+</tr>
+<tr>
+<td>SVG/HTML</td>
+<td>Printed markup</td>
+<td>Sanitized inline SVG/HTML artifact with CSP and no scripts</td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Path text</td>
+<td>Saved binary copy, data-URL HTML embed, image content block for host inline renderer</td>
+</tr>
+<tr>
+<td>Streaming</td>
+<td>Raw fence until complete</td>
+<td>Progressive native rendering of fenced blocks as tokens arrive</td>
+</tr>
+<tr>
+<td>Automatic detection</td>
+<td>None</td>
+<td>GFM tables and visualization fences auto-saved at message end (TUI/RPC)</td>
+</tr>
+<tr>
+<td>History</td>
+<td>None</td>
+<td>Manifest, source, native text, HTML saved locally; tool/entry previews; <code>/viz list/show/open</code></td>
+</tr>
+<tr>
+<td>Browser artifact</td>
+<td>None</td>
+<td>Self-contained HTML file with strict CSP, no scripts, no external requests</td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>No model-markup pipeline</td>
+<td>Allowlist sanitizer, CSP, shell-free browser launch, hard input/storage limits</td>
+</tr>
+</tbody></table>
+<h2>Terminal comparisons</h2>
+<h3>Chart</h3>
+<p><img src="../assets/before-after-quarterly-revenue.png" alt="Chart before/after"></p>
+<h3>Table</h3>
+<p><img src="../assets/before-after-top-regions.png" alt="Table before/after"></p>
+<h3>Progress</h3>
+<p><img src="../assets/before-after-release-status.png" alt="Progress before/after"></p>
+<h3>D2 diagram</h3>
+<p><img src="../assets/before-after-request-flow.png" alt="D2 before/after"></p>
+<h3>LaTeX</h3>
+<p><img src="../assets/before-after-formula.png" alt="LaTeX before/after"></p>
+<p>The before pane shows the raw Markdown/source; the after pane shows actual <code>renderNative</code> output at the capture width (Unicode characters only, no ANSI needed).</p>
+<h2>Browser artifact screenshots</h2>
+<p>These are screenshots of the real generated HTML files in <code>docs/assets/artifacts/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Chart</th>
+<th>Table</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="../assets/browser-quarterly-revenue.png" alt="Chart artifact"></td>
+<td><img src="../assets/browser-top-regions.png" alt="Table artifact"></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Progress</th>
+<th>D2</th>
+<th>LaTeX</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="../assets/browser-release-status.png" alt="Progress artifact"></td>
+<td><img src="../assets/browser-request-flow.png" alt="D2 artifact"></td>
+<td><img src="../assets/browser-formula.png" alt="LaTeX artifact"></td>
+</tr>
+</tbody></table>
+<p>Generated artifacts can be opened directly:</p>
+<ul>
+<li><a href="../assets/artifacts/quarterly-revenue.html">Quarterly Revenue chart</a></li>
+<li><a href="../assets/artifacts/top-regions.html">Top Regions table</a></li>
+<li><a href="../assets/artifacts/release-status.html">Release Status progress</a></li>
+<li><a href="../assets/artifacts/request-flow.html">Request Flow D2</a></li>
+<li><a href="../assets/artifacts/formula.html">Quadratic Formula</a></li>
+</ul>
+<h2>Benchmarks</h2>
+<p>Method: <code>scripts/benchmark.mjs</code> runs warm-up iterations and then measures each operation in-process with <code>performance.now()</code>, reporting median (p50) and 95th percentile (p95). Inputs are deterministic fixtures (120×5 CSV table, 120-point × 3-series chart, 20 progress rows, 13-node Mermaid, 16-node/24-edge D2, 4.6 KB HTML). Run <code>npm run bench</code>; the raw JSON is in <a href="../assets/benchmarks.json"><code>benchmarks.json</code></a>.</p>
+<p>Environment for the recorded run: Windows 11 x64, Node 26.15.1 (<code>win32</code>, <code>x64</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th align="right">p50</th>
+<th align="right">p95</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Native table 120×5</td>
+<td align="right">1.152 ms</td>
+<td align="right">1.447 ms</td>
+</tr>
+<tr>
+<td>HTML table 120×5</td>
+<td align="right">0.974 ms</td>
+<td align="right">1.201 ms</td>
+</tr>
+<tr>
+<td>Native bar chart 120×3</td>
+<td align="right">1.191 ms</td>
+<td align="right">1.587 ms</td>
+</tr>
+<tr>
+<td>HTML line chart 120×3</td>
+<td align="right">1.040 ms</td>
+<td align="right">1.746 ms</td>
+</tr>
+<tr>
+<td>Native progress 20</td>
+<td align="right">0.192 ms</td>
+<td align="right">0.314 ms</td>
+</tr>
+<tr>
+<td>Native Mermaid 13 nodes</td>
+<td align="right">0.667 ms</td>
+<td align="right">4.686 ms</td>
+</tr>
+<tr>
+<td>Native D2 16 nodes / 24 edges</td>
+<td align="right">1.652 ms</td>
+<td align="right">4.615 ms</td>
+</tr>
+<tr>
+<td>HTML D2 SVG 16 nodes / 24 edges</td>
+<td align="right">1.861 ms</td>
+<td align="right">4.653 ms</td>
+</tr>
+<tr>
+<td>Native LaTeX</td>
+<td align="right">0.075 ms</td>
+<td align="right">0.121 ms</td>
+</tr>
+<tr>
+<td>Sanitize 4.6 KB HTML</td>
+<td align="right">0.408 ms</td>
+<td align="right">0.641 ms</td>
+</tr>
+<tr>
+<td>Detect 55 KB Markdown without visuals</td>
+<td align="right">0.589 ms</td>
+<td align="right">0.855 ms</td>
+</tr>
+<tr>
+<td>Detect 55 KB Markdown with a chart</td>
+<td align="right">0.669 ms</td>
+<td align="right">0.937 ms</td>
+</tr>
+<tr>
+<td>Streaming transformer, 30 growing frames after one chart</td>
+<td align="right">18.557 ms total</td>
+<td align="right">45.139 ms total</td>
+</tr>
+</tbody></table>
+<p>These are single-machine microbenchmarks; absolute timings depend on hardware and load. The useful result is that native rendering stays around 1 ms per typical visualization and detection of a 55 KB markdown answer is sub-millisecond, so streaming frames remain practical.</p>
+</article></div></div>
+<footer><div class="wrap inner"><span>pi-visualize · MIT License · built for Pi and Pi-Bolt</span><span><a href="https://github.com/ddawnlll/pi-visualize">github.com/ddawnlll/pi-visualize</a> · <a href="https://ddawnlll.github.io/pi-visualize/">GitHub Pages</a></span></div></footer>
+</body>
+</html>

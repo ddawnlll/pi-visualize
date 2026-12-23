@@ -1,0 +1,30 @@
+{
+  "generatedBy": "scripts/capture.mjs",
+  "captures": [
+    {
+      "kind": "chart",
+      "title": "Quarterly Revenue",
+      "nativeImage": "assets/before-after-quarterly-revenue.png"
+    },
+    {
+      "kind": "table",
+      "title": "Top Regions",
+      "nativeImage": "assets/before-after-top-regions.png"
+    },
+    {
+      "kind": "progress",
+      "title": "Release Status",
+      "nativeImage": "assets/before-after-release-status.png"
+    },
+    {
+      "kind": "diagram",
+      "title": "Request Flow",
+      "nativeImage": "assets/before-after-request-flow.png"
+    },
+    {
+      "kind": "latex",
+      "title": "Quadratic Formula",
+      "nativeImage": "assets/before-after-formula.png"
+    }
+  ]
+}

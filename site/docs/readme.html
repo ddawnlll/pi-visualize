@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README — pi-visualize</title>
+<meta name="description" content="Project overview and quick start for pi-visualize.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap inner">
+  <a class="brand" href="../index.html"><span class="mark">PV</span>pi-visualize</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <a href="usage.html">Usage</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="security.html">Security</a>
+    <a href="comparison.html">Before / After</a>
+    <a href="development.html">Development</a>
+    <a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub</a>
+  </div>
+</div></nav>
+<div class="wrap"><div class="doc-shell"><aside class="doc-nav"><a href="../index.html">← Home</a><a href="usage.html">Usage</a>
+<a href="architecture.html">Architecture</a>
+<a href="security.html">Security &amp; Limits</a>
+<a href="comparison.html">Before / After</a>
+<a href="development.html">Development</a>
+<a href="port-plan.html">Public-API Port Plan</a></aside><article class="doc-content"><h1>pi-visualize</h1>
+<p>Rich terminal and browser visualizations for <a href="https://github.com/earendil-works/pi">Pi</a> and Pi-Bolt. One small Pi extension adds native Unicode charts, tables, progress bars, Mermaid, D2, LaTeX, sanitized SVG/HTML, and image artifacts, with streaming Markdown fences and saved HTML artifacts you can open later.</p>
+<p><img src="../assets/before-after.png" alt="Before and after: raw Markdown source vs native terminal rendering"></p>
+<h2>Install</h2>
+<p>Install from GitHub as a Pi package:</p>
+<pre><code class="language-bash">pi install git:github.com/ddawnlll/pi-visualize
+</code></pre>
+<p>Use <code>pi-bolt</code> in place of <code>pi</code> if you run the Pi-Bolt executable. To try the checked-out repo without installing it:</p>
+<pre><code class="language-bash">pi -e ./path/to/pi-visualize
+</code></pre>
+<p>The extension is a standard Pi package: it uses only public documented extension APIs and works in both upstream Pi and Pi-Bolt. It starts automatically and registers the <code>visualize</code> tool and <code>/viz</code> command.</p>
+<h2>Quick start</h2>
+<p>Ask the model to use <code>visualize</code>:</p>
+<pre><code class="language-text">Use the visualize tool to render a bar chart titled &quot;Quarterly Revenue&quot; with Q1=120, Q2=150, Q3=135, Q4=180. Then include a Markdown summary table in your answer.
+</code></pre>
+<p>Or include a visualization fence directly in a prompt/answer; it renders natively while streaming:</p>
+<pre><code class="language-markdown">```chart bar Revenue
+Month,Revenue
+Jan,10
+Feb,15
+Mar,12
+```
+</code></pre>
+<p>Supported inline fence languages: <code>chart</code>, <code>progress</code>, <code>d2</code>, <code>latex</code>, <code>table</code>, and <code>viz &lt;kind&gt; [title]</code>. Plain <code>mermaid</code> fences remain with Pi&#39;s built-in Mermaid transformer; the <code>visualize</code> tool also renders Mermaid.</p>
+<h2>Before and after</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Plain Markdown before</th>
+<th>pi-visualize after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tables</td>
+<td>GFM table text</td>
+<td>Box-drawn terminal table + responsive HTML table with hover/source</td>
+</tr>
+<tr>
+<td>Charts</td>
+<td>Raw JSON/CSV or code fence</td>
+<td>Native Unicode bar/line chart + inline SVG browser artifact with tooltips</td>
+</tr>
+<tr>
+<td>Progress</td>
+<td>Percent text or task list</td>
+<td><code>█</code>/<code>░</code> progress bars + accessible HTML progress bars</td>
+</tr>
+<tr>
+<td>Diagrams</td>
+<td>Mermaid/D2 source or raw code</td>
+<td>Mermaid/D2 terminal diagrams + D2 SVG graph; Mermaid/D2 source in artifact</td>
+</tr>
+<tr>
+<td>Math</td>
+<td>LaTeX source</td>
+<td>Unicode math rendering + browser artifact</td>
+</tr>
+<tr>
+<td>SVG/HTML</td>
+<td>Printed source</td>
+<td>Sanitized, script-free HTML/SVG artifact with CSP</td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Path/URL text</td>
+<td>Saved binary image copy, HTML embed, image content block for inline host display</td>
+</tr>
+<tr>
+<td>History</td>
+<td>None</td>
+<td>Manifest, original source, native text, and HTML saved locally; <code>/viz</code> commands</td>
+</tr>
+<tr>
+<td>Streaming</td>
+<td>Raw fence until complete</td>
+<td>Progressive native rendering as source arrives</td>
+</tr>
+<tr>
+<td>Auto-detection</td>
+<td>Manual only</td>
+<td>GFM tables and visualization fences detected and saved at message end</td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>None for model markup</td>
+<td>Allowlist sanitizer, strict CSP, no script execution, shell-free browser launch, hard limits</td>
+</tr>
+</tbody></table>
+<h3>Terminal comparison</h3>
+<p><img src="../assets/before-after-quarterly-revenue.png" alt="Chart before and after"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Progress</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="../assets/before-after-top-regions.png" alt="Table before and after"></td>
+<td><img src="../assets/before-after-release-status.png" alt="Progress before and after"></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>D2 diagram</th>
+<th>LaTeX</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="../assets/before-after-request-flow.png" alt="D2 before and after"></td>
+<td><img src="../assets/before-after-formula.png" alt="LaTeX before and after"></td>
+</tr>
+</tbody></table>
+<h3>Browser artifacts</h3>
+<p>Each visualization also produces a self-contained HTML file with no scripts and no external requests:</p>
+<table>
+<thead>
+<tr>
+<th>Chart</th>
+<th>D2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="../assets/browser-quarterly-revenue.png" alt="Chart browser artifact"></td>
+<td><img src="../assets/browser-request-flow.png" alt="D2 browser artifact"></td>
+</tr>
+</tbody></table>
+<p>See the generated sample artifacts under <a href="../assets/artifacts/"><code>docs/assets/artifacts/</code></a> and the live <a href="https://ddawnlll.github.io/pi-visualize/">GitHub Pages site</a>.</p>
+<h2>Supported visualizations</h2>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Input source</th>
+<th>Terminal</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>table</code></td>
+<td>Markdown table, CSV/TSV, JSON <code>{ headers, rows }</code> or row objects</td>
+<td>Box-drawn table</td>
+<td>HTML table</td>
+</tr>
+<tr>
+<td><code>chart</code></td>
+<td>JSON <code>{ labels, values }</code> or <code>{ labels, series }</code>, CSV, or <code>Label: value</code> lines; <code>chartType: &quot;bar&quot; | &quot;line&quot;</code></td>
+<td>Unicode bars or line grid</td>
+<td>Inline SVG chart with titles/tooltips</td>
+</tr>
+<tr>
+<td><code>progress</code></td>
+<td>JSON items <code>{ label, value, max }</code>, lines <code>Build: 75%</code> / <code>Tests: 3/10</code>, task checkboxes</td>
+<td>Progress bars</td>
+<td>HTML progress bars</td>
+</tr>
+<tr>
+<td><code>mermaid</code></td>
+<td>Mermaid flowchart, state, sequence, class, ER, pie, timeline, gitGraph</td>
+<td>Unicode diagram via <code>lovely-mermaid</code></td>
+<td>Preformatted diagram + source</td>
+</tr>
+<tr>
+<td><code>d2</code></td>
+<td>D2 graph subset: nodes/labels, <code>-&gt;</code>, <code>&lt;-</code>, <code>&lt;-&gt;</code>, <code>--</code>, chained edges, <code>direction: right|down|left|up</code></td>
+<td>Unicode diagram via Mermaid bridge</td>
+<td>Inline SVG graph + terminal view</td>
+</tr>
+<tr>
+<td><code>latex</code></td>
+<td>LaTeX math expression</td>
+<td>Unicode math</td>
+<td>Preformatted math</td>
+</tr>
+<tr>
+<td><code>svg</code></td>
+<td>Raw SVG</td>
+<td>Text label extraction</td>
+<td>Sanitized inline SVG</td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td>Raw HTML fragment</td>
+<td>Extracted readable text</td>
+<td>Sanitized inert HTML fragment</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>Local path or base64 <code>data:image/...</code> URL (PNG, JPEG, GIF, WebP)</td>
+<td>Image content block where supported; text fallback elsewhere</td>
+<td>Embedded image</td>
+</tr>
+</tbody></table>
+<h2>Commands and storage</h2>
+<pre><code class="language-text">/viz list
+/viz show [id | latest]
+/viz open [id | latest]
+/viz help
+</code></pre>
+<p>Artifacts are stored per session under <code>&lt;agentDir&gt;/visualizations/&lt;session-id&gt;/&lt;artifact-id&gt;/</code>:</p>
+<pre><code class="language-text">manifest.json     typed artifact schema, source hash, stats, warnings, file names
+source.&lt;ext&gt;      original source exactly as supplied
+render.txt        native terminal rendering
+render.html       self-contained browser page with CSP and no scripts
+image.&lt;ext&gt;       binary copy for image artifacts
+</code></pre>
+<p>Tool results and automatic-detection entries keep an artifact summary and preview in the session, so artifacts stay reachable after resume or <code>/tree</code> navigation. Repeating the same title/options/source returns the existing artifact id.</p>
+<h2>Automatic detection and streaming</h2>
+<ul>
+<li><code>registerMarkdownTransformer</code> replaces top-level <code>chart</code>, <code>progress</code>, <code>d2</code>, <code>latex</code>, <code>table</code>, and <code>viz &lt;kind&gt;</code> fences with native rendering while the assistant streams. Unparseable partial fences stay visible as source until they render.</li>
+<li>At assistant <code>message_end</code> in TUI/RPC modes, GFM tables and explicit visualization fences are detected, saved (up to 4 new artifacts per message), and appended as expandable <code>[viz] ... /viz open &lt;id&gt;</code> entries. Oversized/extra blocks are skipped without affecting the reply.</li>
+<li>Plain <code>mermaid</code> fences stay with Pi&#39;s built-in Mermaid transformer; the extension still detects and saves them as artifacts.</li>
+</ul>
+<h2>Security and limits</h2>
+<ul>
+<li>Generated HTML is self-contained and carries <code>default-src &#39;none&#39;; script-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: ...</code> CSP. No scripts, forms, frames, objects, external requests, or event handlers run.</li>
+<li>Raw HTML and SVG inputs are rebuilt from an allowlist of inert tags and attributes. Styles are filtered to safe properties and values; <code>javascript:</code> URLs, event handlers, <code>url()</code>, and <code>expression()</code> are removed with notes in the artifact.</li>
+<li>Browser opening validates an absolute <code>.html</code> artifact path and uses a shell-free launcher (<code>rundll32</code> Windows, <code>open</code> macOS, <code>xdg-open</code> Linux).</li>
+<li>Hard limits: 128 KiB text source, 1 MiB image, 200 table rows, 24 columns, 200 chart points, 8 series, 50 progress items, 80 diagram nodes, 160 edges, 100 artifacts / 20 MiB per session.</li>
+</ul>
+<p>See <a href="security.html">Security</a> for the full model.</p>
+<h2>Benchmarks</h2>
+<p>Run <code>npm run bench</code> to regenerate <a href="../assets/benchmarks.json"><code>docs/benchmarks.json</code></a>. Latest run on Windows 11 x64, Node 26.15.1:</p>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th align="right">p50</th>
+<th align="right">p95</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Native table 120×5</td>
+<td align="right">1.15 ms</td>
+<td align="right">1.45 ms</td>
+</tr>
+<tr>
+<td>HTML table 120×5</td>
+<td align="right">0.97 ms</td>
+<td align="right">1.20 ms</td>
+</tr>
+<tr>
+<td>Native bar chart 120×3</td>
+<td align="right">1.19 ms</td>
+<td align="right">1.59 ms</td>
+</tr>
+<tr>
+<td>HTML line chart 120×3</td>
+<td align="right">1.04 ms</td>
+<td align="right">1.75 ms</td>
+</tr>
+<tr>
+<td>Native progress 20 items</td>
+<td align="right">0.19 ms</td>
+<td align="right">0.31 ms</td>
+</tr>
+<tr>
+<td>Native Mermaid 13 nodes</td>
+<td align="right">0.67 ms</td>
+<td align="right">4.69 ms</td>
+</tr>
+<tr>
+<td>Native D2 16 nodes / 24 edges</td>
+<td align="right">1.65 ms</td>
+<td align="right">4.62 ms</td>
+</tr>
+<tr>
+<td>HTML D2 SVG 16 nodes / 24 edges</td>
+<td align="right">1.86 ms</td>
+<td align="right">4.65 ms</td>
+</tr>
+<tr>
+<td>Native LaTeX</td>
+<td align="right">0.08 ms</td>
+<td align="right">0.12 ms</td>
+</tr>
+<tr>
+<td>Sanitize 4.6 KB HTML</td>
+<td align="right">0.41 ms</td>
+<td align="right">0.64 ms</td>
+</tr>
+<tr>
+<td>Detect 55 KB Markdown (no visuals)</td>
+<td align="right">0.59 ms</td>
+<td align="right">0.86 ms</td>
+</tr>
+<tr>
+<td>Detect 55 KB Markdown (one chart)</td>
+<td align="right">0.67 ms</td>
+<td align="right">0.94 ms</td>
+</tr>
+<tr>
+<td>Streaming transformer, 30 growing frames after one chart</td>
+<td align="right">18.56 ms total</td>
+<td align="right">45.14 ms total</td>
+</tr>
+</tbody></table>
+<p>Single-machine microbenchmarks; absolute numbers vary by hardware and load. See <a href="comparison.html">Comparison</a> for methodology.</p>
+<h2>Compatibility notes</h2>
+<ul>
+<li><strong>Public APIs only:</strong> no Pi-Bolt internal imports, no host patches, no private theme or image utilities. Upstream Pi&#39;s public extension loader is exercised in the test suite.</li>
+<li><strong>Clipboard image paste</strong> is host/editor behavior. The extension accepts images as local paths or data URLs and returns image content blocks for the host&#39;s inline image renderer; it does not intercept clipboard hotkeys.</li>
+<li><strong>Images:</strong> PNG, JPEG, GIF, and WebP are supported. BMP conversion required Pi-Bolt&#39;s bundled Photon module and is not included in the standalone package.</li>
+</ul>
+<h2>Documentation</h2>
+<ul>
+<li><a href="usage.html">Usage guide</a></li>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="security.html">Security and limits</a></li>
+<li><a href="comparison.html">Before/after comparison and benchmarks</a></li>
+<li><a href="development.html">Development, tests, captures, and publishing</a></li>
+<li><a href="port-plan.html">Public-API port plan</a></li>
+</ul>
+<h2>Development</h2>
+<pre><code class="language-bash">npm install --ignore-scripts
+npm run verify   # typecheck + tests + build
+npm run bench    # rebuild benchmark JSON
+npm run capture  # regenerate before/after and browser screenshots (requires Chrome/Edge)
+npm run site     # generate the static GitHub Pages site into site/
+</code></pre>
+<p>Tests cover parsers and truncation limits, native and HTML renderers, sanitizer/XSS cases, streaming fences, automatic detection, artifact storage and path safety, image handling, browser command validation, the extension tool/command/renderers, and loading through upstream Pi&#39;s public extension loader.</p>
+<h2>License</h2>
+<p>MIT. See <a href="../LICENSE">LICENSE</a>.</p>
+</article></div></div>
+<footer><div class="wrap inner"><span>pi-visualize · MIT License · built for Pi and Pi-Bolt</span><span><a href="https://github.com/ddawnlll/pi-visualize">github.com/ddawnlll/pi-visualize</a> · <a href="https://ddawnlll.github.io/pi-visualize/">GitHub Pages</a></span></div></footer>
+</body>
+</html>

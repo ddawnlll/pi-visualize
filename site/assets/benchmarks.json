@@ -1,0 +1,101 @@
+{
+  "generatedBy": "scripts/benchmark.mjs",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "26.15.1"
+  },
+  "benchmarks": [
+    {
+      "name": "native table 120x5",
+      "input": "table",
+      "iterations": 80,
+      "p50Ms": 1.152,
+      "p95Ms": 1.447
+    },
+    {
+      "name": "html table 120x5",
+      "input": "table",
+      "iterations": 40,
+      "p50Ms": 0.974,
+      "p95Ms": 1.201
+    },
+    {
+      "name": "native bar chart 120x3",
+      "input": "chart",
+      "iterations": 80,
+      "p50Ms": 1.191,
+      "p95Ms": 1.587
+    },
+    {
+      "name": "html line chart 120x3",
+      "input": "chart",
+      "iterations": 40,
+      "p50Ms": 1.04,
+      "p95Ms": 1.746
+    },
+    {
+      "name": "native progress 20",
+      "input": "progress",
+      "iterations": 80,
+      "p50Ms": 0.192,
+      "p95Ms": 0.314
+    },
+    {
+      "name": "native mermaid 13 nodes",
+      "input": "mermaid",
+      "iterations": 80,
+      "p50Ms": 0.667,
+      "p95Ms": 4.686
+    },
+    {
+      "name": "native d2 16 nodes/24 edges",
+      "input": "d2",
+      "iterations": 80,
+      "p50Ms": 1.652,
+      "p95Ms": 4.615
+    },
+    {
+      "name": "html d2 16 nodes/24 edges",
+      "input": "d2",
+      "iterations": 40,
+      "p50Ms": 1.861,
+      "p95Ms": 4.653
+    },
+    {
+      "name": "native latex",
+      "input": "latex",
+      "iterations": 80,
+      "p50Ms": 0.075,
+      "p95Ms": 0.121
+    },
+    {
+      "name": "sanitize 4.6 KB html",
+      "input": "html",
+      "iterations": 60,
+      "p50Ms": 0.408,
+      "p95Ms": 0.641
+    },
+    {
+      "name": "detect 55 KB markdown without visuals",
+      "input": "markdown",
+      "iterations": 200,
+      "p50Ms": 0.589,
+      "p95Ms": 0.855
+    },
+    {
+      "name": "detect 55 KB markdown with chart",
+      "input": "markdown",
+      "iterations": 200,
+      "p50Ms": 0.669,
+      "p95Ms": 0.937
+    },
+    {
+      "name": "streaming 30 frames after one chart",
+      "input": "markdown",
+      "iterations": 10,
+      "p50Ms": 18.557,
+      "p95Ms": 45.139
+    }
+  ]
+}

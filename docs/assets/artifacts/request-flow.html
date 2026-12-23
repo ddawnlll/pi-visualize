@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="pi-visualize">
+<title>Request Flow</title>
+<style>:root { color-scheme: light dark; --bg: #ffffff; --panel: #f8fafc; --text: #0f172a; --muted: #64748b; --border: #cbd5e1; --grid: #e2e8f0; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --panel: #111827; --text: #e2e8f0; --muted: #94a3b8; --border: #334155; --grid: #1e293b; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 44px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--grid); }
+header .kind { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; }
+h1 { font-size: 22px; margin: 0; font-weight: 650; }
+.card { background: var(--panel); border: 1px solid var(--grid); border-radius: 12px; padding: 18px; overflow-x: auto; }
+.table-wrap table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+th { font-weight: 650; color: var(--text); border-bottom-color: var(--border); white-space: nowrap; }
+tbody tr:hover { background: color-mix(in srgb, var(--panel) 80%, var(--border)); }
+caption { text-align: left; font-weight: 650; padding-bottom: 8px; }
+.svg-wrap { display: flex; justify-content: center; overflow-x: auto; }
+.svg-wrap svg { max-width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.diagram { margin: 0; overflow-x: auto; font: 14px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+.math { font: 17px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; }
+.progress-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 2fr) auto; gap: 12px; align-items: center; padding: 7px 0; }
+.progress-track { height: 16px; border-radius: 999px; background: var(--grid); overflow: hidden; border: 1px solid var(--grid); }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #0891b2); border-radius: 999px; }
+.progress-value { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+img.artifact-image { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 8px; }
+.source { margin-top: 18px; }
+.source pre, pre.source { margin: 8px 0 0; padding: 12px; background: var(--panel); border: 1px solid var(--grid); border-radius: 8px; overflow-x: auto; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+.source summary { cursor: pointer; color: var(--muted); }
+.warnings { margin: 0 0 16px; padding: 10px 12px; border-left: 3px solid #d97706; background: color-mix(in srgb, #d97706 10%, transparent); border-radius: 4px; color: var(--text); }
+.warnings ul { margin: 4px 0 0; padding-left: 18px; }
+.note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+footer { margin-top: 22px; color: var(--muted); font-size: 12px; }
+.html-artifact { line-height: 1.5; }
+.html-artifact table { border-collapse: collapse; }
+.html-artifact th, .html-artifact td { border: 1px solid var(--border); padding: 5px 8px; }
+pre { white-space: pre; }</style>
+</head>
+<body>
+<main>
+<header><span class="kind">d2</span><h1>Request Flow</h1></header>
+
+<div class="card"><div class="svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 98" role="img" aria-label="Request Flow"><title>Request Flow</title><defs><marker id="viz-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent, #2563eb)"/></marker></defs><path d="M 184.0 49.0 C 208.0 49.0, 218.0 49.0, 242.0 49.0" fill="none" stroke="var(--accent, #2563eb)" stroke-width="1.8" marker-end="url(#viz-arrow)"/><text x="213.0" y="45.0" text-anchor="middle" font-size="11" fill="var(--muted)" stroke="var(--panel)" stroke-width="4" paint-order="stroke">API</text><path d="M 398.0 49.0 C 422.0 49.0, 432.0 49.0, 456.0 49.0" fill="none" stroke="var(--accent, #2563eb)" stroke-width="1.8" marker-end="url(#viz-arrow)"/><text x="427.0" y="45.0" text-anchor="middle" font-size="11" fill="var(--muted)" stroke="var(--panel)" stroke-width="4" paint-order="stroke">Database</text><path d="M 320.0 70.0 C 320.0 88.0, 106.0 88.0, 106.0 70.0" fill="none" stroke="var(--accent, #2563eb)" stroke-width="1.8" marker-end="url(#viz-arrow)"/><text x="213.0" y="81.0" text-anchor="middle" font-size="11" fill="var(--muted)" stroke="var(--panel)" stroke-width="4" paint-order="stroke">response</text><path d="M 534.0 70.0 C 534.0 88.0, 320.0 88.0, 320.0 70.0" fill="none" stroke="var(--accent, #2563eb)" stroke-width="1.8" marker-end="url(#viz-arrow)"/><text x="427.0" y="81.0" text-anchor="middle" font-size="11" fill="var(--muted)" stroke="var(--panel)" stroke-width="4" paint-order="stroke">rows</text><g><title>Client</title><rect x="28.0" y="28.0" width="156" height="42" rx="8" fill="var(--panel)" stroke="var(--accent, #2563eb)" stroke-width="1.6"/><text x="106.0" y="53.0" text-anchor="middle" font-size="12" fill="var(--text)">Client</text></g><g><title>api</title><rect x="242.0" y="28.0" width="156" height="42" rx="8" fill="var(--panel)" stroke="var(--accent, #2563eb)" stroke-width="1.6"/><text x="320.0" y="53.0" text-anchor="middle" font-size="12" fill="var(--text)">api</text></g><g><title>db</title><rect x="456.0" y="28.0" width="156" height="42" rx="8" fill="var(--panel)" stroke="var(--accent, #2563eb)" stroke-width="1.6"/><text x="534.0" y="53.0" text-anchor="middle" font-size="12" fill="var(--text)">db</text></g></svg></div></div><details class="source"><summary>Terminal diagram</summary><pre class="diagram">┌────────┐ API  ┌─────┐ Database  ┌────┐
+│ Client ├─────▶│ api ├──────────▶│ db │
+└────────┘      └──┬──┘           └──┬─┘
+     ▲             ▲                 │
+     └─ response ──┤                 │
+                   └───── rows ──────┘</pre></details>
+<details class="source"><summary>Original source</summary><pre>direction: right
+client: Client -&gt; api: API
+api -&gt; db: Database
+api -&gt; client: response
+db -&gt; api: rows</pre></details>
+<footer>Self-contained pi-visualize artifact. Scripts and external resources are disabled. kind=d2 · nodes=3</footer>
+</main>
+</body>
+</html>

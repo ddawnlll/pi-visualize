@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public-API Port Plan — pi-visualize</title>
+<meta name="description" content="How the Pi-Bolt implementation was mapped onto public Pi extension APIs.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap inner">
+  <a class="brand" href="../index.html"><span class="mark">PV</span>pi-visualize</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <a href="usage.html">Usage</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="security.html">Security</a>
+    <a href="comparison.html">Before / After</a>
+    <a href="development.html">Development</a>
+    <a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub</a>
+  </div>
+</div></nav>
+<div class="wrap"><div class="doc-shell"><aside class="doc-nav">
+<a href="../index.html">← Home</a>
+<a href="usage.html">Usage</a>
+<a href="architecture.html">Architecture</a>
+<a href="security.html">Security &amp; Limits</a>
+<a href="comparison.html">Before / After</a>
+<a href="development.html">Development</a>
+<a href="port-plan.html" class="active">Public-API Port Plan</a>
+<a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub repository</a>
+</aside><article class="doc-content"><h1>Standalone port plan and public-API compatibility</h1>
+<p>This repository is a standalone Pi package extracted from the rich visualization MVP built in the Pi-Bolt source checkout. The extension uses public documented Pi extension APIs only and targets both upstream Pi and Pi-Bolt.</p>
+<h2>Public API mapping</h2>
+<table>
+<thead>
+<tr>
+<th>Original Pi-Bolt internal import</th>
+<th>Standalone replacement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/config.ts</code> (<code>getAgentDir</code>, <code>isBunBinary</code>, <code>isBundledNode</code>)</td>
+<td><code>getAgentDir</code> from public <code>@earendil-works/pi-coding-agent</code>; <code>lovely-mermaid</code> is a normal package dependency with a static import</td>
+</tr>
+<tr>
+<td><code>src/core/extensions/types.ts</code></td>
+<td><code>ExtensionAPI</code>, <code>ExtensionCommandContext</code>, <code>ExtensionContext</code>, <code>ExtensionFactory</code>, <code>ToolDefinition</code>, <code>EntryRenderOptions</code>, <code>ToolRenderResultOptions</code>, <code>EntryRenderer</code> from <code>@earendil-works/pi-coding-agent</code></td>
+</tr>
+<tr>
+<td><code>src/core/session-manager.ts</code> (<code>CustomEntry</code>)</td>
+<td><code>CustomEntry</code> type from <code>@earendil-works/pi-coding-agent</code></td>
+</tr>
+<tr>
+<td><code>src/modes/interactive/theme/theme.ts</code> (<code>Theme</code>, <code>theme</code> singleton)</td>
+<td><code>Theme</code> type from <code>@earendil-works/pi-coding-agent</code>; renderers use the host-injected <code>theme</code> argument, tests use a small structural theme helper</td>
+</tr>
+<tr>
+<td><code>src/core/extensions/types.ts</code> (<code>ToolRenderContext</code>)</td>
+<td>Structural renderer context (<code>lastComponent</code>, <code>keyHint</code>, <code>isError</code>) owned by the extension; <code>registerTool</code> contextually types the callbacks</td>
+</tr>
+<tr>
+<td><code>src/utils/image-process.ts</code> / <code>src/utils/mime.ts</code></td>
+<td>Local image sniffer/dimension resolver in <code>src/visualization/image.ts</code> using public <code>getImageDimensions</code> from <code>@earendil-works/pi-tui</code></td>
+</tr>
+<tr>
+<td><code>@earendil-works/pi-tui</code> public components/utilities</td>
+<td><code>renderLatex</code>, <code>visibleWidth</code>, <code>truncateToWidth</code>, <code>getImageDimensions</code>, <code>hyperlink</code>, <code>getCapabilities</code>, components; the published package does not export <code>sanitizeTerminalText</code>/<code>startsWithText</code>, so <code>src/visualization/terminal-text.ts</code> provides local equivalents</td>
+</tr>
+<tr>
+<td><code>typebox</code> + <code>@earendil-works/pi-ai</code> <code>StringEnum</code></td>
+<td>Unchanged, declared as peer dependencies</td>
+</tr>
+<tr>
+<td><code>lovely-mermaid</code> bundled in Pi-Bolt</td>
+<td>Runtime dependency in <code>package.json</code> with a static import</td>
+</tr>
+</tbody></table>
+<h2>Feature map</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Standalone implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>visualize</code> tool (table, chart, progress, Mermaid, D2, LaTeX, SVG/HTML, image)</td>
+<td><code>src/extension/index.ts</code> + <code>src/visualization/engine.ts</code></td>
+</tr>
+<tr>
+<td>Native Unicode TUI renderers</td>
+<td><code>src/visualization/render-text.ts</code></td>
+</tr>
+<tr>
+<td>Streaming Markdown fences</td>
+<td><code>src/visualization/markdown-transform.ts</code> registered with <code>pi.registerMarkdownTransformer</code></td>
+</tr>
+<tr>
+<td>Automatic detection + durable entries</td>
+<td><code>message_end</code> handler + <code>pi.appendEntry</code> / <code>pi.registerEntryRenderer</code></td>
+</tr>
+<tr>
+<td>`/viz list</td>
+<td>open</td>
+</tr>
+<tr>
+<td>Local artifact store (manifest + source + text + HTML)</td>
+<td><code>src/visualization/store.ts</code></td>
+</tr>
+<tr>
+<td>Safe HTML/SVG + CSP + limits</td>
+<td><code>src/visualization/sanitize.ts</code>, <code>render-html.ts</code>, <code>types.ts</code></td>
+</tr>
+<tr>
+<td>TUI call/result/entry cards</td>
+<td><code>src/extension/renderer.ts</code></td>
+</tr>
+</tbody></table>
+<h2>Host-only and compatibility notes</h2>
+<ul>
+<li><strong>Clipboard image paste</strong> is a host/editor feature. The extension accepts image artifact sources as a local path or base64 data URL and returns image content blocks for inline host rendering; it does not intercept the editor clipboard hotkey or use private APIs.</li>
+<li><strong>Image formats</strong>: PNG, JPEG, GIF, and WebP are validated by signature and dimensions. BMP conversion used Pi-Bolt&#39;s bundled Photon module, which is not a public extension API; BMP input is rejected with a clear message in the standalone package.</li>
+<li><strong>Live theme</strong>: renderer callbacks use the host-provided <code>theme</code> argument and recompute cached lines when the host invalidates the component; no internal theme singleton is imported.</li>
+<li><strong>Entry renderer</strong>: uses public <code>CustomEntry</code>, <code>EntryRenderOptions</code>, and <code>Theme</code> types; the custom entry data shape is preserved (<code>rich-viz-artifact</code>).</li>
+<li><strong>Artifact root</strong>: defaults to <code>&lt;getAgentDir()&gt;/visualizations</code>; tests and embedders can override it with <code>createVisualizeExtension({ artifactsRoot })</code>.</li>
+<li><strong>Tool parameter typing</strong>: <code>StringEnum</code> returns a schema whose static type is wider than the literal union; the tool casts the schema-validated input at the boundary and re-checks kind/chartType, matching the Pi-Bolt implementation.</li>
+</ul>
+<h2>Repository layout</h2>
+<pre><code class="language-text">src/
+  extension/        Pi extension entry, TUI renderer, persisted types
+  visualization/    Engine, parsers, native/HTML renderers, sanitizer, store
+test/               Vitest unit + fake-public-API extension tests
+scripts/            Benchmark, comparison capture, static site build
+docs/               Documentation, port plan, generated comparison assets
+site/               GitHub Pages output (generated by scripts/build-site.mjs)
+</code></pre>
+<h2>Port steps</h2>
+<ol>
+<li>Copy the engine and extension from Pi-Bolt, rewriting internal imports to public package imports and local modules.</li>
+<li>Replace Pi-Bolt image utilities with the standalone sniffer/dimension helper and update tests.
+2b. Replace non-public <code>pi-tui</code> helpers with local terminal-text equivalents and verify loading through upstream Pi&#39;s public <code>discoverAndLoadExtensions</code>.</li>
+<li>Add standalone package metadata, MIT license, TypeScript/Vitest configuration, and install dependencies.</li>
+<li>Verify <code>typecheck</code>, <code>test</code>, and <code>build</code> in the new package.</li>
+<li>Build reproducible before/after captures and benchmarks, write docs, generate the Pages site, and publish <code>ddawnlll/pi-visualize</code>.</li>
+</ol>
+</article></div></div>
+<footer><div class="wrap inner"><span>pi-visualize · MIT License · built for Pi and Pi-Bolt</span><span><a href="https://github.com/ddawnlll/pi-visualize">github.com/ddawnlll/pi-visualize</a> · <a href="https://ddawnlll.github.io/pi-visualize/">GitHub Pages</a></span></div></footer>
+</body>
+</html>

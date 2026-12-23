@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development — pi-visualize</title>
+<meta name="description" content="Tests, benchmarks, reproducible captures, site build, compatibility rules.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap inner">
+  <a class="brand" href="../index.html"><span class="mark">PV</span>pi-visualize</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <a href="usage.html">Usage</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="security.html">Security</a>
+    <a href="comparison.html">Before / After</a>
+    <a href="development.html" class="active">Development</a>
+    <a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub</a>
+  </div>
+</div></nav>
+<div class="wrap"><div class="doc-shell"><aside class="doc-nav">
+<a href="../index.html">← Home</a>
+<a href="usage.html">Usage</a>
+<a href="architecture.html">Architecture</a>
+<a href="security.html">Security &amp; Limits</a>
+<a href="comparison.html">Before / After</a>
+<a href="development.html" class="active">Development</a>
+<a href="port-plan.html">Public-API Port Plan</a>
+<a href="https://github.com/ddawnlll/pi-visualize" rel="noopener">GitHub repository</a>
+</aside><article class="doc-content"><h1>Development</h1>
+<h2>Requirements</h2>
+<ul>
+<li>Node.js 22.19 or newer (the tests run on Node 26 as well).</li>
+<li>Chrome, Chromium, or Edge for regenerating comparison screenshots (<code>npm run capture</code>; set <code>CHROME_PATH</code> if it is not found automatically).</li>
+</ul>
+<h2>Setup</h2>
+<pre><code class="language-bash">npm install --ignore-scripts
+npm run verify
+</code></pre>
+<p><code>npm run verify</code> runs TypeScript typecheck, Vitest tests, and <code>tsc</code> build to <code>dist/</code>.</p>
+<h2>Scripts</h2>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm test</code></td>
+<td>Run Vitest unit/integration tests</td>
+</tr>
+<tr>
+<td><code>npm run typecheck</code></td>
+<td>TypeScript no-emit check (source + tests)</td>
+</tr>
+<tr>
+<td><code>npm run build</code></td>
+<td>Compile <code>src/</code> to <code>dist/</code></td>
+</tr>
+<tr>
+<td><code>npm run verify</code></td>
+<td>typecheck + test + build</td>
+</tr>
+<tr>
+<td><code>npm run bench</code></td>
+<td>Build, run benchmark, write <code>docs/benchmarks.json</code></td>
+</tr>
+<tr>
+<td><code>npm run capture</code></td>
+<td>Build, generate comparison/browser PNGs and sample HTML artifacts under <code>docs/assets/</code></td>
+</tr>
+<tr>
+<td><code>npm run site</code></td>
+<td>Build, generate static GitHub Pages site in <code>site/</code></td>
+</tr>
+<tr>
+<td><code>npm pack --dry-run</code></td>
+<td>Inspect the publishable package contents</td>
+</tr>
+</tbody></table>
+<h2>Tests</h2>
+<ul>
+<li><code>test/visualization.test.ts</code> — parsers/caps, native renderers, HTML/CSP, sanitizer/XSS, automatic detection, streaming transformer, artifact store, limits/path safety, image handling, browser launcher, pack/size checks.</li>
+<li><code>test/extension.test.ts</code> — fake public extension API registration, tool execution/update/error/image paths, auto-detection entries and dedup, <code>/viz</code>, TUI renderer call/result/entry cards at collapsed/expanded/narrow widths.</li>
+<li><code>test/public-loader.test.ts</code> — loads <code>src/extension/index.ts</code> through upstream <code>@earendil-works/pi-coding-agent</code>&#39;s public <code>discoverAndLoadExtensions</code>.</li>
+</ul>
+<h2>Captures and site</h2>
+<p><code>npm run capture</code> writes:</p>
+<ul>
+<li><code>docs/assets/before-after-*.png</code> and <code>before-after.png</code> — real native renderer output vs raw Markdown/source rendered in a comparison sheet; screenshot via headless Chrome/Edge.</li>
+<li><code>docs/assets/browser-*.png</code> — screenshots of real generated HTML artifacts.</li>
+<li><code>docs/assets/artifacts/*.html</code> — the generated self-contained artifacts, linked from docs/site.</li>
+<li><code>docs/assets/captures.json</code> — manifest used by the site builder.</li>
+</ul>
+<p><code>npm run site</code> converts README + <code>docs/*.md</code> with <code>marked</code>, wraps them in the shared layout/CSS, copies <code>docs/assets/</code> to <code>site/assets/</code>, and writes <code>site/index.html</code> with the feature table, comparison gallery, browser screenshots, benchmark table from <code>docs/benchmarks.json</code>, and install snippets. GitHub Actions runs <code>npm ci</code>, <code>npm run verify</code>, <code>npm run site</code>, then deploys <code>site/</code> using <code>actions/configure-pages</code>, <code>actions/upload-pages-artifact</code>, and <code>actions/deploy-pages</code>.</p>
+<h2>Public API compatibility</h2>
+<p>The standalone package avoids Pi-Bolt-only APIs:</p>
+<ul>
+<li>Public types/components come from <code>@earendil-works/pi-coding-agent</code>, <code>@earendil-works/pi-tui</code>, <code>@earendil-works/pi-ai</code>, and <code>typebox</code>, declared as peer dependencies.</li>
+<li><code>lovely-mermaid</code> is a normal runtime dependency with a static import.</li>
+<li>Local helpers replace Pi-Bolt-fork-only exports (<code>sanitizeTerminalText</code>, <code>startsWithText</code>, image process/conversion utilities).</li>
+<li>No import may point outside <code>src/</code> except public package names or Node built-ins. Verify with:</li>
+</ul>
+<pre><code class="language-bash">rg -n &quot;\.\./\.\./|core/extensions|modes/interactive|src/utils|src/config&quot; src
+</code></pre>
+<ul>
+<li>To smoke-test loading through upstream Pi&#39;s loader:</li>
+</ul>
+<pre><code class="language-bash">node --input-type=module -e &quot;import { discoverAndLoadExtensions, createEventBus } from &#39;@earendil-works/pi-coding-agent&#39;; const r = await discoverAndLoadExtensions([&#39;./src/extension/index.ts&#39;], process.cwd(), process.cwd() + &#39;/.tmp-agent&#39;, createEventBus()); console.log(r.errors, r.extensions.map(e =&gt; [...e.tools.keys()]));&quot;
+</code></pre>
+<h2>Manual check in Pi / Pi-Bolt</h2>
+<pre><code class="language-bash"># local checkout without installing
+pi -e ./path/to/pi-visualize
+# or
+pi-bolt -e ./path/to/pi-visualize
+</code></pre>
+<p>Inside the session run <code>/viz help</code>; then ask the model to use <code>visualize</code> or include a <code>chart</code>/<code>d2</code>/<code>latex</code>/<code>progress</code> fence. <code>/viz list</code>, <code>/viz show</code>, and <code>/viz open</code> inspect the saved artifacts.</p>
+<h2>Publishing</h2>
+<p>The GitHub repository is public under <code>ddawnlll/pi-visualize</code>. Publishing updates:</p>
+<pre><code class="language-bash">git status
+npm run verify
+npm run capture
+npm run site
+git add .
+git commit -m &quot;docs: refresh comparison captures&quot;
+git push
+</code></pre>
+<p>GitHub Pages deploys from <code>.github/workflows/pages.yml</code> on pushes to <code>main</code>. The package is installable directly from Git without an npm release:</p>
+<pre><code class="language-bash">pi install git:github.com/ddawnlll/pi-visualize
+</code></pre>
+<p>An npm publish is intentionally out of scope for this goal; the <code>package.json</code> is already pack-ready if that changes.</p>
+</article></div></div>
+<footer><div class="wrap inner"><span>pi-visualize · MIT License · built for Pi and Pi-Bolt</span><span><a href="https://github.com/ddawnlll/pi-visualize">github.com/ddawnlll/pi-visualize</a> · <a href="https://ddawnlll.github.io/pi-visualize/">GitHub Pages</a></span></div></footer>
+</body>
+</html>
