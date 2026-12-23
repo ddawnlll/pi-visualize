@@ -8,7 +8,7 @@
 import { spawn } from "node:child_process";
 import { type Dirent, existsSync, readFileSync } from "node:fs";
 import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, extname, isAbsolute, join, posix, relative, resolve, sep, win32 } from "node:path";
 import { sha256Hex } from "./hash.ts";
 import {
 	type ArtifactFiles,
@@ -370,13 +370,14 @@ export function browserLaunchCommand(
 	htmlPath: string,
 	platform: NodeJS.Platform = process.platform,
 ): BrowserLaunch | undefined {
-	if (!isAbsolute(htmlPath) || /[\u0000-\u001f\u007f-\u009f]/.test(htmlPath)) return undefined;
-	if (extname(htmlPath).toLowerCase() !== ".html") return undefined;
+	const pathApi = platform === "win32" ? win32 : posix;
+	if (!pathApi.isAbsolute(htmlPath) || /[\u0000-\u001f\u007f-\u009f]/.test(htmlPath)) return undefined;
+	if (pathApi.extname(htmlPath).toLowerCase() !== ".html") return undefined;
 	if (platform === "win32") {
 		if (htmlPath.includes('"')) return undefined;
 		const systemRoot = process.env.SystemRoot ?? "C:\\Windows";
 		return {
-			command: join(systemRoot, "System32", "rundll32.exe"),
+			command: win32.join(systemRoot, "System32", "rundll32.exe"),
 			args: ["url.dll,FileProtocolHandler", htmlPath],
 		};
 	}
